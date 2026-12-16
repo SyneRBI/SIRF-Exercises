@@ -64,6 +64,8 @@ done
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 REPO_DIR="$(dirname "${SCRIPT_DIR}")"
+# site-packages with repo fallback
+LIB_DIR="$(python -c 'import os, sirf_exercises; print(os.path.dirname(sirf_exercises.__file__))' 2>/dev/null || echo "${REPO_DIR}/lib/sirf_exercises")"
 DEFAULT_DATA_PATH="${SIRF_EXERCISES_DATA_PATH:-"${REPO_DIR}"/data}"   # if no SIRF_EXERCISES_DATA_PATH, use REPO_DIR/data
 DATA_PATH="${DEST_DIR:-"${DEFAULT_DATA_PATH}"}"   # if no DEST_DIR, use default
 DEFAULT_WORKING_PATH="${SIRF_EXERCISES_WORKING_PATH:-"${DATA_PATH}/working_folder"}"
@@ -257,7 +259,7 @@ else
 fi
 
 # create working_path.py in Python library
-working_path_py="${REPO_DIR}/lib/sirf_exercises/working_path.py"
+working_path_py="${LIB_DIR}/working_path.py"
 if [ -r "${working_path_py}" ]; then
     echo "WARNING: overwriting existing ${working_path_py}"
     echo "Previous content:"
@@ -274,7 +276,7 @@ echo "Creating ${DATA_PATH}"
 mkdir -p "${DATA_PATH}"
 
 # create the data_path.py files in Python library
-data_path_py="${REPO_DIR}/lib/sirf_exercises/data_path.py"
+data_path_py="${LIB_DIR}/data_path.py"
 if [ -r "${data_path_py}" ]; then
     echo "WARNING: overwriting existing ${data_path_py}"
     echo "Previous content:"

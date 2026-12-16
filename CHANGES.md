@@ -1,4 +1,7 @@
 # ChangeLog
+## vM.m.p
+* add conda recipe, drop `environment.yml`
+
 ## v3.7.0
 * New notebooks on Deep Learning with PET List-mode data
 * New notebooks on Synergistic Deconvolution

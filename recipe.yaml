@@ -1,0 +1,77 @@
+# SIRF-Exercises:
+# - python library (lib/sirf_exercises)
+# - notebooks and scripts ($PREFIX/share/sirf-exercises)
+#
+# Local build:
+#   GIT_DESCRIBE_TAG=$(git describe --tags --abbrev=0) rattler-build build -c conda-forge -c ccpi -c synerbi
+schema_version: 1
+
+context:
+  version: ${{ env.get('GIT_DESCRIBE_TAG', default='v0.0.0') | replace('v', '') }}
+  python_min: '3.11'
+
+package:
+  name: sirf-exercises
+  version: ${{ version }}
+
+source:
+  path: .
+  use_gitignore: true
+
+build:
+  noarch: python
+  number: 0
+  script:
+    content:
+      - if: unix
+        then: |
+          site_packages=$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+          install -d "$site_packages" "$PREFIX/share/sirf-exercises"
+          cp -r "$SRC_DIR/lib/sirf_exercises/." "$site_packages/sirf_exercises/"
+          cp -r "$SRC_DIR/notebooks" "$SRC_DIR/scripts" "$PREFIX/share/sirf-exercises/"
+
+requirements:
+  host:
+    - python
+  run:
+    - python >=${{ python_min }}
+    - sirf
+    # Notebook dependencies
+    - jupyterlab
+    - ipywidgets
+    - ipympl
+    - widgetsnbextension
+    - numpy
+    - cil # synergistic notebooks
+    - sirf-contrib # synergistic notebooks
+    - astra-toolbox # needed for ct examples
+    - scipy >=1.16
+    - matplotlib
+    - numba
+    - h5py
+    - nibabel
+    - scikit-image # nibabel dependency
+    - PyWavelets # nibabel dependency
+    - imageio # nibabel dependency
+    - tqdm
+    - docopt
+    - brainweb >=1.5.1
+    # Developer dependencies
+    - nbstripout
+
+tests:
+  - python:
+      imports:
+        - sirf_exercises
+  - script:
+      content:
+        - if: unix
+          then: |
+            test -f "$PREFIX/share/sirf-exercises/notebooks/Introductory/notebook_setup.py"
+            test -x "$PREFIX/share/sirf-exercises/scripts/download_data.sh"
+
+about:
+  summary: Jupyter notebooks, scripts and library for the SIRF exercises
+  homepage: https://github.com/SyneRBI/SIRF-Exercises
+  repository: https://github.com/SyneRBI/SIRF-Exercises
+  license: Apache-2.0
