@@ -126,6 +126,11 @@ In this case, you should have followed the [installation instructions](INSTALL.m
    jupyter lab
    ```
 
+**Note:** if you installed the `sirf-exercises` conda package, the notebooks and scripts also live under
+`$CONDA_PREFIX/share/sirf-exercises` (treat those as read-only), and `download_data.sh` then stores the data
+in `~/SIRF-Exercises/data` rather than in the repository. To edit the exercises, use a clone as above;
+it will pick up the same data and library.
+
 ## Starting a terminal via Jupyter
 
 It is often useful to run commands in a shell where the Python kernels run (i.e. on Azure/VM/STFC cloud/docker).

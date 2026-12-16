@@ -1,6 +1,7 @@
 # ChangeLog
 ## vM.m.p
 * add conda recipe, drop `environment.yml`
+* `download_data.sh`: write the path modules into the imported library; conda installs default the data to `~/SIRF-Exercises/data`
 
 ## v3.7.0
 * New notebooks on Deep Learning with PET List-mode data

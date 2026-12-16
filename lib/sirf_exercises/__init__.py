@@ -26,7 +26,9 @@ def exercises_data_path(*data_type):
     try:
         from .data_path import data_path
     except ImportError:
-        data_path = os.getenv('SIRF_EXERCISES_DATA_PATH')
+        # no generated data_path.py (conda install): same default as download_data.sh
+        data_path = os.getenv('SIRF_EXERCISES_DATA_PATH',
+                              os.path.expanduser('~/SIRF-Exercises/data'))
 
     if data_path is None or not os.path.exists(data_path):
         raise RuntimeError(

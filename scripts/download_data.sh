@@ -22,6 +22,7 @@ print_usage() {
     echo "  -d DEST_DIR  Optional destination directory."
     echo "               If not supplied, check the environment variable \"SIRF_EXERCISES_DATA_PATH\"."
     echo "               If that does not exist, \"SIRF_Exercises/data\" will be used, i.e., a subdirectory to the repository."
+    echo "               (For a conda install of sirf-exercises: \"~/SIRF-Exercises/data\".)"
     echo "  -D DOWNLOAD_DIR  Optional download directory. Useful if you have the files already downloaded."
     echo "                   If not supplied, DEST_DIR will be used."
     echo "  -w WORKING_DIR  Optional working directory."
@@ -67,6 +68,10 @@ REPO_DIR="$(dirname "${SCRIPT_DIR}")"
 # site-packages with repo fallback
 LIB_DIR="$(python -c 'import os, sirf_exercises; print(os.path.dirname(sirf_exercises.__file__))' 2>/dev/null || echo "${REPO_DIR}/lib/sirf_exercises")"
 DEFAULT_DATA_PATH="${SIRF_EXERCISES_DATA_PATH:-"${REPO_DIR}"/data}"   # if no SIRF_EXERCISES_DATA_PATH, use REPO_DIR/data
+if [ "${LIB_DIR}" != "${REPO_DIR}/lib/sirf_exercises" ]; then
+    # installed conda package: keep data out of the (possibly read-only) prefix
+    DEFAULT_DATA_PATH="${SIRF_EXERCISES_DATA_PATH:-"$HOME/SIRF-Exercises/data"}"
+fi
 DATA_PATH="${DEST_DIR:-"${DEFAULT_DATA_PATH}"}"   # if no DEST_DIR, use default
 DEFAULT_WORKING_PATH="${SIRF_EXERCISES_WORKING_PATH:-"${DATA_PATH}/working_folder"}"
 WORKING_PATH="${WORKING_DIR:-"${DEFAULT_WORKING_PATH}"}"
@@ -258,34 +263,35 @@ else
     echo "Old MR data NOT downloaded. If you need it (unlikely!), rerun this script with the -h option to get help."
 fi
 
-# create working_path.py in Python library
-working_path_py="${LIB_DIR}/working_path.py"
-if [ -r "${working_path_py}" ]; then
-    echo "WARNING: overwriting existing ${working_path_py}"
-    echo "Previous content:"
-    cat "${working_path_py}"
-fi
-cat <<EOF >"${working_path_py}"
-working_dir = '${WORKING_PATH}'
-EOF
-echo "Created ${working_path_py} with content"
-cat "${working_path_py}"
-
 # make sure we created DATA_PATH, even if nothing was downloaded
 echo "Creating ${DATA_PATH}"
 mkdir -p "${DATA_PATH}"
 
-# create the data_path.py files in Python library
-data_path_py="${LIB_DIR}/data_path.py"
-if [ -r "${data_path_py}" ]; then
-    echo "WARNING: overwriting existing ${data_path_py}"
-    echo "Previous content:"
+# create the path modules in the Python library
+if [ -w "${LIB_DIR}" ]; then
+    working_path_py="${LIB_DIR}/working_path.py"
+    if [ -r "${working_path_py}" ]; then
+        echo "WARNING: overwriting existing ${working_path_py}"
+        echo "Previous content:"
+        cat "${working_path_py}"
+    fi
+    echo "working_dir = '${WORKING_PATH}'" >"${working_path_py}"
+    echo "Created ${working_path_py} with content"
+    cat "${working_path_py}"
+
+    data_path_py="${LIB_DIR}/data_path.py"
+    if [ -r "${data_path_py}" ]; then
+        echo "WARNING: overwriting existing ${data_path_py}"
+        echo "Previous content:"
+        cat "${data_path_py}"
+    fi
+    echo "data_path = '${DATA_PATH}'" >"${data_path_py}"
+    echo "Created ${data_path_py} with content"
     cat "${data_path_py}"
+else
+    echo "NOTE: ${LIB_DIR} not writable (read-only conda install?)"
+    echo "      Notebooks will use ${DATA_PATH} by default; set SIRF_EXERCISES_DATA_PATH"
+    echo "      or SIRF_EXERCISES_WORKING_PATH to override."
 fi
-cat <<EOF >"${data_path_py}"
-data_path = '${DATA_PATH}'
-EOF
-echo "Created ${data_path_py} with content"
-cat "${data_path_py}"
 
 echo "download_data.sh script completed."
