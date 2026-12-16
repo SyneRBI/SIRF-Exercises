@@ -35,7 +35,7 @@ You will need to install the additional Python dependencies needed for the
 exercises. This includes a Jupyter notebook server.
 If you've installed SIRF using a `conda` python environment, we recommend
 
-    conda env update -n <your_env_name> --file environment.yml
+    conda install -n <your_env_name> -c conda-forge -c ccpi -c synerbi sirf-exercises
     conda activate <your_env_name>
     jupyter lab
     # when done
@@ -57,7 +57,7 @@ sure that you use a Python version which is compatible with how you compiled SIR
 `conda` environment includes dependencies (in particular [`cil`](https://github.com/TomographicImaging/CIL))
 which are not available with `pip`.
 
-**Warning:** At present, SIRF is not yet available via conda or pip. The above instructions therefore do not install SIRF itself.
+**Warning:** SIRF is not yet available via `pip`. Meanwhile, the `conda` instructions install SIRF as a dependency of `sirf-exercises`.
 
 Next steps are in the [DocForParticipants.md](DocForParticipants.md).
 
